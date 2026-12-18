@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>study·log</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <style>
+        /* ---------- CSS VARIABLES (light theme) ---------- */
+        :root {
+            --bg: #f4f7fc;
+            --text: #1a2b3c;
+            --text-secondary: #2e4057;
+            --text-muted: #627d9b;
+            --card-bg: #ffffff;
+            --card-border: #e5eef7;
+            --card-shadow: rgba(0, 20, 30, 0.04);
+            --card-shadow-hover: rgba(0, 30, 50, 0.06);
+            --input-bg: #fbfdff;
+            --input-border: #d7e2ed;
+            --input-focus: #7b9fc7;
+            --accent: #2c4b6e;
+            --accent-hover: #1e3a58;
+            --accent-light: #f4f9ff;
+            --accent-border: #cfdeed;
+            --tag-bg: #e4edf7;
+            --tag-border: #cbdae9;
+            --tag-active: #2c4b6e;
+            --chip-bg: #f4f9ff;
+            --chip-border: #cfdeed;
+            --chip-active: #2c4b6e;
+            --header-grad-start: #1a2b3c;
+            --header-grad-end: #2c4b6e;
+            --empty-bg: #fafdff;
+            --empty-border: #d3e2f2;
+            --divider: #eef4fb;
+            --edit-banner-bg: #fff8e6;
+            --edit-banner-border: #f0dca0;
+            --edit-banner-text: #8a6d1c;
+            --modal-overlay-bg: rgba(20, 35, 55, 0.5);
+            --scrollbar-track: #f4f9ff;
+            --scrollbar-thumb: #c2d6ec;
+            --scrollbar-thumb-hover: #a7c2e0;
+            --delete-hover-bg: #fef0ef;
+            --delete-hover: #c0392b;
+            --action-hover-bg: #f0f6fe;
+            --quill-toolbar-bg: #ffffff;
+            --quill-container-bg: #fbfdff;
+        }
+
+        /* ---------- DARK THEME ---------- */
+        body.dark {
+            --bg: #0f1a26;
+            --text: #e6edf5;
+            --text-secondary: #c2d0e0;
+            --text-muted: #8aa0b8;
+            --card-bg: #16232f;
+            --card-border: #243546;
+            --card-shadow: rgba(0, 0, 0, 0.3);
+            --card-shadow-hover: rgba(0, 0, 0, 0.4);
+            --input-bg: #1a2b3c;
+            --input-border: #2c4058;
+            --input-focus: #5b8ab5;
+            --accent: #4a7aa8;
+            --accent-hover: #5b8ab5;
+            --accent-light: #1e3044;
+            --accent-border: #2c4058;
+            --tag-bg: #1e3044;
+            --tag-border: #2c4058;
+            --tag-active: #4a7aa8;
+            --chip-bg: #1a2b3c;
+            --chip-border: #2c4058;
+            --chip-active: #4a7aa8;
+            --header-grad-start: #8bb5e0;
+            --header-grad-end: #4a7aa8;
+            --empty-bg: #14202c;
+            --empty-border: #243546;
+            --divider: #1e3044;
+            --edit-banner-bg: #3a3018;
+            --edit-banner-border: #5a4a20;
+            --edit-banner-text: #e0c060;
+            --modal-overlay-bg: rgba(0, 0, 0, 0.7);
+            --scrollbar-track: #1a2b3c;
+            --scrollbar-thumb: #2c4058;
+            --scrollbar-thumb-hover: #3a5470;
+            --delete-hover-bg: #3a1a1a;
+            --delete-hover: #e06060;
+            --action-hover-bg: #1e3044;
+            --quill-toolbar-bg: #1a2b3c;
+            --quill-container-bg: #16232f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: var(--bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text);
+            line-height: 1.5;
+            padding: 1rem 2rem;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        /* ---------- LOCK SCREEN ---------- */
+        .lock-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            transition: background 0.25s ease;
+        }
+        .lock-screen.hidden {
+            display: none;
+        }
+        .lock-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 2.2rem 2rem;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 24px 60px var(--card-shadow-hover);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+        .lock-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 0.2rem;
+        }
+        .lock-card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--header-grad-start), var(--header-grad-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .lock-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .lock-card input {
+            text-align: center;
+            font-size: 1rem;
+            letter-spacing: 0.08em;
+        }
+        .lock-error {
+            color: var(--delete-hover);
+            font-size: 0.82rem;
+            display: none;
+        }
+        .lock-error.visible {
+            display: block;
+        }
+
+        /* ---------- TWO-COLUMN LAYOUT ---------- */
+        .layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;   /* ← ratio: left 2× the right */
+            gap: 1.8rem;
+            max-width: 1920px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        /* left column sticky — stays fixed while right column scrolls */
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            position: sticky;
+            top: 1rem;
+            align-self: start;
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
+            padding-right: 4px; /* room for scrollbar */
+        }
+        /* subtle scrollbar for the left column itself */
+        .left-col::-webkit-scrollbar {
+            width: 6px;
+        }
+        .left-col::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+            border-radius: 10px;
+        }
+        .left-col::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 10px;
+        }
+        .left-col::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
+
+        /* right column */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            min-width: 0; /* prevent overflow */
+        }
+
+        /* sticky wrapper containing search + filters */
+        .sticky-header-block {
+            position: sticky;
+            top: 1rem;
+            z-index: 50;
+            background: var(--bg);
+            padding-bottom: 0.4rem;
+            transition: background 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        /* header */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            background: linear-gradient(135deg, var(--header-grad-start), var(--header-grad-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .header h1 i {
+            background: none;
+            -webkit-text-fill-color: var(--accent);
+            font-size: 1.7rem;
+        }
+        .header-actions {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        /* stats */
+        .stats {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+        .stat-pill {
+            background: var(--card-bg);
+            padding: 0.35rem 0.9rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: var(--accent);
+            box-shadow: 0 2px 6px var(--card-shadow);
+            border: 1px solid var(--card-border);
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        /* dark mode toggle */
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--accent);
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px var(--card-shadow);
+        }
+        .theme-toggle:hover {
+            background: var(--accent-light);
+            transform: scale(1.05);
+        }
+
+        /* card style */
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.5rem 1.6rem;
+            box-shadow: 0 8px 24px var(--card-shadow);
+            border: 1px solid var(--card-border);
+            transition: box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+        }
+        .card:hover {
+            box-shadow: 0 12px 28px var(--card-shadow-hover);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.75rem 0.9rem;
+            border-radius: 14px;
+            border: 1.5px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: 0.15s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            background: var(--card-bg);
+            box-shadow: 0 0 0 3px rgba(123, 159, 199, 0.15);
+        }
+        .tag-input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .tag-input-wrapper input {
+            flex: 1;
+        }
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 8px rgba(44, 75, 110, 0.15);
+        }
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 16px rgba(44, 75, 110, 0.2);
+        }
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--accent);
+            border: 1.5px solid var(--accent-border);
+            box-shadow: none;
+        }
+        .btn-secondary:hover {
+            background: var(--accent-light);
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-small {
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* form action row — ensure visible spacing */
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            justify-content: flex-end;
+            align-items: center;
+            /* Add more space and relative positioning to ensure it is always below the editor */
+            margin-top: 4.7rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--divider);
+            position: relative;
+            z-index: 10; /* Ensures buttons sit on top if anything overlaps */
+        }
+
+        .tag-badge {
+            background: var(--tag-bg);
+            color: var(--accent);
+            border-radius: 40px;
+            padding: 0.22rem 0.8rem;
+            font-size: 0.78rem;
+            font-weight: 500;
+            display: inline-block;
+            margin: 0.15rem 0.15rem 0.15rem 0;
+            border: 1px solid var(--tag-border);
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .tag-badge:hover {
+            background: var(--accent-light);
+        }
+
+        /* Quill editor */
+        .ql-toolbar {
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+            border: 1.5px solid var(--input-border);
+            background: var(--quill-toolbar-bg);
+            flex-wrap: wrap;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+        .ql-container {
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 14px;
+            border: 1.5px solid var(--input-border);
+            border-top: none;
+            background: var(--quill-container-bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: background 0.25s ease, border-color 0.25s ease;
+            /* Ensure container expands with content */
+            display: flex;
+            flex-direction: column;
+        }
+        .ql-editor {
+            min-height: 150px;
+            /* Let the editor grow naturally and push the form actions down */
+            flex: 1;
+            overflow-y: auto;
+        }
+        .ql-editor.ql-blank::before {
+            color: var(--text-muted);
+        }
+        .ql-editor img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+        .ql-snow .ql-stroke {
+            stroke: var(--text-muted);
+        }
+        .ql-snow .ql-fill {
+            fill: var(--text-muted);
+        }
+        .ql-snow .ql-picker {
+            color: var(--text-muted);
+        }
+        .ql-snow .ql-picker-options {
+            background: var(--card-bg);
+            border-color: var(--input-border) !important;
+        }
+        .ql-snow .ql-picker-item {
+            color: var(--text) !important;
+        }
+        .ql-snow .ql-picker-item:hover {
+            color: var(--accent) !important;
+        }
+
+        /* filter section (now inside sticky block) */
+        .filter-section {
+            background: var(--card-bg);
+            padding: 1rem 1.4rem;
+            border-radius: 24px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 4px 12px var(--card-shadow);
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .filter-row + .filter-row {
+            margin-top: 0.7rem;
+            padding-top: 0.7rem;
+            border-top: 1px dashed var(--divider);
+        }
+        .filter-label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            min-width: 80px;
+        }
+        .filter-chip {
+            background: var(--chip-bg);
+            border: 1px solid var(--chip-border);
+            color: var(--accent);
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .filter-chip.active {
+            background: var(--chip-active);
+            color: white;
+            border-color: var(--chip-active);
+        }
+        .filter-chip:hover {
+            background: var(--accent-light);
+        }
+        .filter-chip.active:hover {
+            background: var(--accent-hover);
+        }
+
+        /* search bar */
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--card-bg);
+            border-radius: 60px;
+            padding: 0.5rem 1.2rem;
+            border: 1.5px solid var(--input-border);
+            transition: 0.15s, background 0.25s ease;
+            box-shadow: 0 4px 12px var(--card-shadow);
+        }
+        .search-wrapper:focus-within {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(123, 159, 199, 0.15);
+        }
+        .search-wrapper i {
+            color: var(--input-focus);
+        }
+        .search-wrapper input {
+            border: none;
+            background: transparent;
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+            flex: 1;
+            color: var(--text);
+        }
+        .search-wrapper input:focus {
+            box-shadow: none;
+        }
+        .clear-search {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.2rem;
+            border-radius: 50%;
+            display: none;
+        }
+        .clear-search:hover {
+            color: var(--delete-hover);
+        }
+        .search-wrapper.has-text .clear-search {
+            display: block;
+        }
+
+        /* entries */
+        .entries-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+        .entries-header h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+        }
+        .active-filter-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .entry-item {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.2rem 1.4rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 2px 8px var(--card-shadow);
+            transition: 0.15s, background 0.25s ease, border-color 0.25s ease;
+            cursor: pointer;
+        }
+        .entry-item:hover {
+            border-color: var(--input-focus);
+            box-shadow: 0 6px 18px var(--card-shadow-hover);
+            transform: translateY(-1px);
+        }
+        .entry-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.2rem;
+            word-break: break-word;
+        }
+        .entry-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            align-items: center;
+        }
+        .entry-meta i {
+            margin-right: 0.3rem;
+            width: 0.9rem;
+        }
+        .entry-preview {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-bottom: 0.7rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+        .entry-preview p {
+            margin: 0;
+        }
+        .entry-tags {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: var(--empty-bg);
+            border-radius: 32px;
+            border: 2px dashed var(--empty-border);
+            color: var(--text-muted);
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+        .empty-state i {
+            font-size: 2.5rem;
+            color: var(--empty-border);
+            margin-bottom: 1rem;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 30px;
+            transition: 0.1s;
+        }
+        .action-btn:hover {
+            background: var(--action-hover-bg);
+        }
+        .action-btn.delete-btn:hover {
+            color: var(--delete-hover);
+            background: var(--delete-hover-bg);
+        }
+        .action-btn.edit-btn:hover {
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--modal-overlay-bg);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal {
+            background: var(--card-bg);
+            border-radius: 28px;
+            max-width: 1500px;
+            width: 100%;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            transform: scale(0.96);
+            transition: transform 0.2s ease, background 0.25s ease;
+            border: 1px solid var(--card-border);
+        }
+        .modal-overlay.open .modal {
+            transform: scale(1);
+        }
+        .modal-header {
+            padding: 1.4rem 1.7rem 0.7rem;
+            border-bottom: 1px solid var(--divider);
+            position: relative;
+            flex-shrink: 0;
+        }
+        .modal-header h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text);
+            padding-right: 2rem;
+            word-break: break-word;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1.1rem;
+            right: 1.2rem;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.1s;
+        }
+        .modal-close:hover {
+            background: var(--action-hover-bg);
+            color: var(--accent);
+        }
+        .modal-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+        }
+        .modal-meta i {
+            margin-right: 0.3rem;
+        }
+        .modal-body {
+            padding: 1.1rem 1.7rem 1.4rem;
+            overflow-y: auto;
+            flex: 1;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            word-break: break-word;
+        }
+        .modal-body p {
+            margin-bottom: 0.7rem;
+        }
+        .modal-body img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin: 0.5rem 0;
+        }
+        .modal-tags {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--divider);
+        }
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+        .modal-body::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+            border-radius: 10px;
+        }
+        .modal-body::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 10px;
+        }
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
+
+        /* export / import buttons */
+        .btn-outline {
+            background: none;
+            border: 1.5px solid var(--accent-border);
+            color: var(--text-muted);
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-outline:hover {
+            background: var(--accent-light);
+            border-color: var(--input-focus);
+            color: var(--accent);
+        }
+
+        /* word count */
+        .word-count-hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-align: right;
+            margin-top: 0.3rem;
+        }
+
+        /* edit indicator */
+        .edit-banner {
+            background: var(--edit-banner-bg);
+            border: 1px solid var(--edit-banner-border);
+            border-radius: 12px;
+            padding: 0.6rem 1rem;
+            font-size: 0.82rem;
+            color: var(--edit-banner-text);
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            transition: background 0.25s ease;
+        }
+        .edit-banner.visible {
+            display: flex;
+        }
+
+        /* image upload progress */
+        .img-progress {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+            min-height: 1.1rem;
+        }
+
+        /* ---------- STICKY BACK-TO-TOP BUTTON ---------- */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 20px rgba(44, 75, 110, 0.35);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+            transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease, background 0.25s ease;
+            z-index: 900;
+        }
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .back-to-top:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 960px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            .left-col {
+                position: static;
+                max-height: none;
+                overflow-y: visible;
+                order: 2;
+            }
+            .sticky-header-block {
+                position: static;
+            }
+            .right-col {
+                order: 1;
+            }
+        }
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            .filter-section {
+                border-radius: 20px;
+                padding: 0.9rem 1rem;
+            }
+            .entry-item {
+                padding: 1.1rem;
+            }
+            .modal {
+                max-height: 90vh;
+            }
+            .filter-label {
+                min-width: 100%;
+            }
+            .back-to-top {
+                bottom: 1.2rem;
+                right: 1.2rem;
+                width: 2.6rem;
+                height: 2.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ============ LOCK SCREEN ============ -->
+    <div id="lockScreen" class="lock-screen">
+        <div class="lock-card">
+            <div class="lock-icon"><i class="fas fa-lock"></i></div>
+            <h2>study·log</h2>
+            <p class="lock-subtitle">Enter your password to unlock</p>
+            <input type="password" id="pwInput" placeholder="Password" autocomplete="off" autofocus>
+            <button id="pwSubmit" class="btn" style="width:100%; justify-content:center;">
+                <i class="fas fa-unlock-alt"></i> Unlock
+            </button>
+            <p id="pwError" class="lock-error">Incorrect password. Try again.</p>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- ============ LEFT COLUMN (sticky) ============ -->
+        <div class="left-col">
+            <!-- Header with stats + theme toggle -->
+            <div class="header">
+                <h1><i class="fas fa-book-open"></i> study·log</h1>
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat-pill" id="entryCountDisplay">0 entries</div>
+                <div class="stat-pill" id="wordCountDisplay">0 words</div>
+            </div>
+
+            <!-- Add/Edit entry form -->
+            <div class="card">
+                <h2 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text);" id="formTitle"><i class="fas fa-pen" style="margin-right: 0.5rem;"></i>New entry</h2>
+                <div class="edit-banner" id="editBanner">
+                    <span><i class="fas fa-edit"></i> Editing an existing entry.</span>
+                    <button class="btn btn-secondary btn-small" id="cancelEditBtn" type="button">Cancel</button>
+                </div>
+                <form id="entryForm">
+                    <div class="form-grid">
+                        <div>
+                            <label for="title">Title*</label>
+                            <input type="text" id="title" placeholder="e.g. Non-Destructive Diagnostics for Underground Utilities" required>
+                        </div>
+                        <div>
+                            <label for="category">Category (theme)*</label>
+                            <input type="text" id="category" placeholder="e.g. Utility Surveying" required>
+                        </div>
+                        <div>
+                            <label for="tagInput">Tags (comma separated)</label>
+                            <input type="text" id="tagInput" placeholder="e.g. GPR, PCL, C-scan">
+                        </div>
+                        <div>
+                            <label for="editor">Content*</label>
+                            <div id="editor"></div>
+                            <div class="word-count-hint" id="editorWordCount">0 words</div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary btn-small" id="clearFormBtn">
+                                <i class="fas fa-undo-alt"></i> Clear
+                            </button>
+                            <button type="submit" class="btn" id="submitBtn">
+                                <i class="fas fa-plus-circle"></i> Publish entry
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ============ RIGHT COLUMN ============ -->
+        <div class="right-col">
+            <!-- Sticky block: search + filters -->
+            <div class="sticky-header-block">
+                <!-- Search bar -->
+                <div class="search-wrapper" id="searchWrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search by title, content, or tags...">
+                    <button class="clear-search" id="clearSearchBtn" title="Clear search"><i class="fas fa-times-circle"></i></button>
+                </div>
+
+                <!-- Category + Tag filters -->
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <span class="filter-label"><i class="fas fa-folder" style="margin-right: 0.3rem;"></i>Category</span>
+                        <div id="categoryFilters" class="flex-row" style="gap: 0.4rem;">
+                            <button class="filter-chip active" data-category="all">All</button>
+                        </div>
+                    </div>
+                    <div class="filter-row">
+                        <span class="filter-label"><i class="fas fa-tag" style="margin-right: 0.3rem;"></i>Tags</span>
+                        <div id="tagFilters" class="flex-row" style="gap: 0.4rem;">
+                            <button class="filter-chip active" data-tag="all">All</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entries header with import/export -->
+                <div class="entries-header">
+                    <h2><i class="fas fa-layer-group" style="margin-right: 0.5rem; color: var(--text-muted);"></i>Your entries</h2>
+                    <div class="flex-row">
+                        <span id="activeFilterLabel" class="active-filter-label"></span>
+                        <button class="btn-outline" id="importBtn" title="Import entries from a JSON backup">
+                            <i class="fas fa-upload"></i> Import
+                        </button>
+                        <button class="btn-outline" id="exportBtn" title="Download all entries as JSON">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entries list -->
+            <div id="entriesContainer"></div>
+        </div>
+    </div>
+
+    <!-- Sticky back-to-top button -->
+    <button class="back-to-top" id="backToTopBtn" title="Back to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Modal for full entry view -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <button class="modal-close" id="modalCloseBtn" aria-label="Close"><i class="fas fa-times"></i></button>
+                <h3 id="modalTitle"></h3>
+                <div class="modal-meta" id="modalMeta"></div>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+    <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;">
+
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+
+    <script>
+        (function() {
+            // ---------- STORAGE KEY ----------
+            const STORAGE_KEY = 'study_log_entries_v4';
+            const THEME_KEY = 'study_log_theme';
+
+            // ---------- STATE ----------
+            let entries = [];
+            let activeCategory = 'all';
+            let activeTag = 'all';
+            let searchQuery = '';
+            let editingId = null;
+
+            // ---------- DOM refs ----------
+            const entryForm = document.getElementById('entryForm');
+            const titleInput = document.getElementById('title');
+            const categoryInput = document.getElementById('category');
+            const tagInput = document.getElementById('tagInput');
+            const entriesContainer = document.getElementById('entriesContainer');
+            const categoryFilters = document.getElementById('categoryFilters');
+            const tagFilters = document.getElementById('tagFilters');
+            const entryCountDisplay = document.getElementById('entryCountDisplay');
+            const wordCountDisplay = document.getElementById('wordCountDisplay');
+            const clearFormBtn = document.getElementById('clearFormBtn');
+            const activeFilterLabel = document.getElementById('activeFilterLabel');
+            const searchInput = document.getElementById('searchInput');
+            const searchWrapper = document.getElementById('searchWrapper');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            const editorWordCount = document.getElementById('editorWordCount');
+            const exportBtn = document.getElementById('exportBtn');
+            const importBtn = document.getElementById('importBtn');
+            const importFileInput = document.getElementById('importFileInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const formTitle = document.getElementById('formTitle');
+            const editBanner = document.getElementById('editBanner');
+            const cancelEditBtn = document.getElementById('cancelEditBtn');
+            const imageInput = document.getElementById('imageInput');
+            const themeToggle = document.getElementById('themeToggle');
+            const backToTopBtn = document.getElementById('backToTopBtn');
+
+            // Modal
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalMeta = document.getElementById('modalMeta');
+            const modalBody = document.getElementById('modalBody');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+            // Password Gate
+            const PASSWORD_HASH = 'c21c1a4d4f1e71a2f371d4431b92639129dedb0d4674c6c9ef97605bd321040c';
+
+            const lockScreen = document.getElementById('lockScreen');
+            const pwInput = document.getElementById('pwInput');
+            const pwSubmit = document.getElementById('pwSubmit');
+            const pwError = document.getElementById('pwError');
+
+            async function sha256Hex(str) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+                return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            async function tryUnlock() {
+                const guess = pwInput.value;
+                if (!guess) return;
+                const hex = await sha256Hex(guess);
+                if (hex === PASSWORD_HASH) {
+                    sessionStorage.setItem('study_log_unlocked', '1');
+                    lockScreen.classList.add('hidden');
+                    document.body.style.overflow = '';
+                    pwInput.value = '';
+                    pwError.classList.remove('visible');
+                } else {
+                    pwError.classList.add('visible');
+                    pwInput.value = '';
+                    pwInput.focus();
+                }
+            }
+
+            pwSubmit.addEventListener('click', tryUnlock);
+            pwInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') tryUnlock();
+            });
+
+            function initPasswordGate() {
+                // Already unlocked this browser session? Skip the gate.
+                if (sessionStorage.getItem('study_log_unlocked') === '1') {
+                    lockScreen.classList.add('hidden');
+                    return;
+                }
+                // Lock: prevent scrolling the page behind the overlay.
+                document.body.style.overflow = 'hidden';
+                // Apply saved theme so the lock screen matches light/dark.
+                // (initTheme runs later in init(), but we want the gate to respect it immediately.)
+                const savedTheme = localStorage.getItem('study_log_theme');
+                if (savedTheme === 'dark') document.body.classList.add('dark');
+                pwInput.focus();
+            }
+
+            // ---------- THEME ----------
+            function applyTheme(dark) {
+                document.body.classList.toggle('dark', dark);
+                themeToggle.innerHTML = dark
+                    ? '<i class="fas fa-sun"></i>'
+                    : '<i class="fas fa-moon"></i>';
+                themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+                localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+            }
+
+            function initTheme() {
+                const saved = localStorage.getItem(THEME_KEY);
+                if (saved === 'dark') {
+                    applyTheme(true);
+                } else if (saved === 'light') {
+                    applyTheme(false);
+                } else {
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    applyTheme(prefersDark);
+                }
+            }
+
+            themeToggle.addEventListener('click', () => {
+                const isDark = document.body.classList.contains('dark');
+                applyTheme(!isDark);
+            });
+
+            // ---------- BACK TO TOP ----------
+            window.addEventListener('scroll', () => {
+                backToTopBtn.classList.toggle('visible', window.scrollY > 300);
+            }, { passive: true });
+
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // ---------- IMAGE COMPRESSION ----------
+            function compressImage(file, maxWidth = 900, quality = 0.82) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            let width = img.width;
+                            let height = img.height;
+                            if (width > maxWidth) {
+                                height = Math.round((height * maxWidth) / width);
+                                width = maxWidth;
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+                            resolve(canvas.toDataURL('image/jpeg', quality));
+                        };
+                        img.onerror = reject;
+                        img.src = e.target.result;
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // ---------- QUILL EDITOR ----------
+            const quill = new Quill('#editor', {
+                theme: 'snow',
+                placeholder: 'Write your study notes here...',
+                modules: {
+                    toolbar: {
+                        container: [
+                            [{ 'header': [1, 2, 3, false] }],
+                            ['bold', 'italic', 'underline', 'strike'],
+                            [{ 'color': [] }, { 'background': [] }],
+                            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                            ['blockquote', 'code-block'],
+                            ['link', 'image'],
+                            ['clean']
+                        ],
+                        handlers: {
+                            image: function() {
+                                imageInput.click();
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Image upload handler
+            imageInput.addEventListener('change', async function() {
+                const file = this.files[0];
+                if (!file) return;
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file.');
+                    this.value = '';
+                    return;
+                }
+                const progress = document.createElement('div');
+                progress.className = 'img-progress';
+                progress.textContent = 'Compressing image...';
+                editorWordCount.parentNode.insertBefore(progress, editorWordCount);
+
+                try {
+                    const compressed = await compressImage(file);
+                    const range = quill.getSelection(true);
+                    quill.insertEmbed(range.index, 'image', compressed, 'user');
+                    quill.setSelection(range.index + 1);
+                    progress.textContent = 'Image inserted.';
+                    setTimeout(() => progress.remove(), 1500);
+                } catch (err) {
+                    progress.textContent = 'Failed to process image.';
+                    setTimeout(() => progress.remove(), 2000);
+                }
+                this.value = '';
+            });
+
+            // Word count
+            quill.on('text-change', function() {
+                const text = quill.getText().trim();
+                const words = text ? text.split(/\s+/).length : 0;
+                editorWordCount.textContent = `${words} word${words !== 1 ? 's' : ''}`;
+            });
+
+            // ---------- HELPERS ----------
+            function stripHtml(html) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                return tmp.textContent || tmp.innerText || '';
+            }
+
+            function countWords(html) {
+                const text = stripHtml(html).trim();
+                return text ? text.split(/\s+/).length : 0;
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function formatDate(iso) {
+                const date = new Date(iso);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+
+            // ---------- LOAD / SAVE ----------
+            function loadEntries() {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    try {
+                        entries = JSON.parse(stored);
+                        entries = entries.map(e => ({
+                            ...e,
+                            id: e.id || Date.now() + Math.random().toString(36).substr(2, 8),
+                            content: e.content || '',
+                            tags: e.tags || []
+                        }));
+                    } catch (e) {
+                        entries = [];
+                    }
+                } else {
+                    
+                }
+                saveEntries();
+            }
+
+            function saveEntries() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            }
+
+            // ---------- RENDER CATEGORY FILTERS ----------
+            function renderCategoryFilters() {
+                const categoriesMap = new Map();
+                entries.forEach(entry => {
+                    const cat = (entry.category || '').trim();
+                    if (cat) {
+                        const lower = cat.toLowerCase();
+                        if (!categoriesMap.has(lower)) {
+                            categoriesMap.set(lower, cat);
+                        }
+                    }
+                });
+                const sortedCats = Array.from(categoriesMap.values()).sort((a, b) => a.localeCompare(b));
+
+                let html = `<button class="filter-chip ${activeCategory === 'all' ? 'active' : ''}" data-category="all">All</button>`;
+                sortedCats.forEach(cat => {
+                    const isActive = activeCategory.toLowerCase() === cat.toLowerCase() ? 'active' : '';
+                    html += `<button class="filter-chip ${isActive}" data-category="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
+                });
+                categoryFilters.innerHTML = html;
+
+                document.querySelectorAll('#categoryFilters .filter-chip').forEach(chip => {
+                    chip.addEventListener('click', (e) => {
+                        const cat = e.currentTarget.dataset.category;
+                        activeCategory = (cat === 'all') ? 'all' : cat;
+                        document.querySelectorAll('#categoryFilters .filter-chip').forEach(c => c.classList.remove('active'));
+                        e.currentTarget.classList.add('active');
+                        renderEntries();
+                    });
+                });
+            }
+
+            // ---------- RENDER TAG FILTERS ----------
+            function renderTagFilters() {
+                const tagsSet = new Set();
+                entries.forEach(entry => {
+                    (entry.tags || []).forEach(tag => {
+                        if (tag.trim()) tagsSet.add(tag.trim());
+                    });
+                });
+                const sortedTags = Array.from(tagsSet).sort((a, b) => a.localeCompare(b));
+
+                let html = `<button class="filter-chip ${activeTag === 'all' ? 'active' : ''}" data-tag="all">All</button>`;
+                sortedTags.forEach(tag => {
+                    const isActive = activeTag.toLowerCase() === tag.toLowerCase() ? 'active' : '';
+                    html += `<button class="filter-chip ${isActive}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`;
+                });
+                tagFilters.innerHTML = html;
+
+                document.querySelectorAll('#tagFilters .filter-chip').forEach(chip => {
+                    chip.addEventListener('click', (e) => {
+                        const tag = e.currentTarget.dataset.tag;
+                        activeTag = (tag === 'all') ? 'all' : tag;
+                        document.querySelectorAll('#tagFilters .filter-chip').forEach(c => c.classList.remove('active'));
+                        e.currentTarget.classList.add('active');
+                        renderEntries();
+                    });
+                });
+            }
+
+            // ---------- RENDER ENTRIES ----------
+            function renderEntries() {
+                let filtered = entries;
+
+                if (activeCategory !== 'all') {
+                    filtered = filtered.filter(entry =>
+                        (entry.category || '').toLowerCase() === activeCategory.toLowerCase()
+                    );
+                }
+                if (activeTag !== 'all') {
+                    filtered = filtered.filter(entry =>
+                        (entry.tags || []).some(t => t.toLowerCase() === activeTag.toLowerCase())
+                    );
+                }
+                if (searchQuery.trim()) {
+                    const q = searchQuery.trim().toLowerCase();
+                    filtered = filtered.filter(entry => {
+                        const titleMatch = (entry.title || '').toLowerCase().includes(q);
+                        const contentText = stripHtml(entry.content || '').toLowerCase();
+                        const contentMatch = contentText.includes(q);
+                        const tagMatch = (entry.tags || []).some(t => t.toLowerCase().includes(q));
+                        return titleMatch || contentMatch || tagMatch;
+                    });
+                }
+
+                filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+                entryCountDisplay.textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
+                const totalWords = entries.reduce((sum, e) => sum + countWords(e.content || ''), 0);
+                wordCountDisplay.textContent = `${totalWords} word${totalWords !== 1 ? 's' : ''}`;
+
+                let labelParts = [];
+                if (activeCategory !== 'all') labelParts.push(`category: ${activeCategory}`);
+                if (activeTag !== 'all') labelParts.push(`tag: ${activeTag}`);
+                if (searchQuery.trim()) labelParts.push(`search: "${searchQuery.trim()}"`);
+                activeFilterLabel.textContent = labelParts.length ? `filtered by ${labelParts.join(' • ')}` : '';
+
+                if (filtered.length === 0) {
+                    if (entries.length === 0) {
+                        entriesContainer.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-feather-alt"></i>
+                                <p style="font-weight: 500;">No entries yet.</p>
+                                <p style="font-size: 0.9rem;">Write your first study note ✍️</p>
+                            </div>`;
+                    } else {
+                        entriesContainer.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-search"></i>
+                                <p style="font-weight: 500;">No matching entries.</p>
+                                <p style="font-size: 0.9rem;">Try adjusting your filters or search term.</p>
+                            </div>`;
+                    }
+                    return;
+                }
+
+                let html = '';
+                filtered.forEach(entry => {
+                    const tagsHtml = (entry.tags || []).map(tag =>
+                        `<span class="tag-badge">${escapeHtml(tag)}</span>`
+                    ).join('');
+
+                    const wordCount = countWords(entry.content || '');
+                    const previewText = stripHtml(entry.content || '').substring(0, 400);
+
+                    html += `
+                        <div class="entry-item" data-entry-id="${entry.id}">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+                                <div class="entry-title">${escapeHtml(entry.title)}</div>
+                                <div class="flex-row" style="gap: 0.2rem;">
+                                    <button class="action-btn edit-btn" data-id="${entry.id}" title="Edit entry">
+                                        <i class="fas fa-pen"></i>
+                                    </button>
+                                    <button class="action-btn delete-btn" data-id="${entry.id}" title="Delete entry">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="entry-meta">
+                                <span><i class="fas fa-folder"></i>${escapeHtml(entry.category)}</span>
+                                <span><i class="fas fa-calendar-alt"></i>${formatDate(entry.createdAt)}</span>
+                                <span><i class="fas fa-align-left"></i>${wordCount} words</span>
+                            </div>
+                            <div class="entry-preview">${escapeHtml(previewText)}</div>
+                            <div class="entry-tags">
+                                <i class="fas fa-tags" style="color: var(--input-focus); margin-right: 0.3rem;"></i>${tagsHtml || '<span style="color: var(--text-muted); font-size: 0.78rem;">no tags</span>'}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                entriesContainer.innerHTML = html;
+
+                document.querySelectorAll('.entry-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        if (e.target.closest('.edit-btn') || e.target.closest('.delete-btn')) return;
+                        openModal(item.dataset.entryId);
+                    });
+                });
+
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        startEdit(btn.dataset.id);
+                    });
+                });
+
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const id = e.currentTarget.dataset.id;
+                        if (confirm('Delete this entry permanently?')) {
+                            entries = entries.filter(entry => entry.id !== id);
+                            saveEntries();
+                            if (editingId === id) cancelEdit();
+                            renderCategoryFilters();
+                            renderTagFilters();
+                            renderEntries();
+                        }
+                    });
+                });
+            }
+
+            // ---------- MODAL ----------
+            function openModal(entryId) {
+                const entry = entries.find(e => e.id === entryId);
+                if (!entry) return;
+
+                modalTitle.textContent = entry.title;
+                const wordCount = countWords(entry.content || '');
+                modalMeta.innerHTML = `
+                    <span><i class="fas fa-folder"></i>${escapeHtml(entry.category)}</span>
+                    <span><i class="fas fa-calendar-alt"></i>${formatDate(entry.createdAt)}</span>
+                    <span><i class="fas fa-align-left"></i>${wordCount} words</span>
+                `;
+
+                let bodyHtml = entry.content || '<p><em>No content</em></p>';
+                const tagsHtml = (entry.tags || []).map(tag =>
+                    `<span class="tag-badge">${escapeHtml(tag)}</span>`
+                ).join('');
+                if (tagsHtml) {
+                    bodyHtml += `<div class="modal-tags"><i class="fas fa-tags" style="color: var(--input-focus); margin-right: 0.5rem;"></i>${tagsHtml}</div>`;
+                }
+
+                modalBody.innerHTML = bodyHtml;
+                modalBody.scrollTop = 0;
+                modalOverlay.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
+            });
+
+            // ---------- EDIT MODE ----------
+            function startEdit(entryId) {
+                const entry = entries.find(e => e.id === entryId);
+                if (!entry) return;
+
+                editingId = entryId;
+                titleInput.value = entry.title;
+                categoryInput.value = entry.category;
+                tagInput.value = (entry.tags || []).join(', ');
+                quill.root.innerHTML = entry.content || '';
+
+                const text = quill.getText().trim();
+                const words = text ? text.split(/\s+/).length : 0;
+                editorWordCount.textContent = `${words} word${words !== 1 ? 's' : ''}`;
+
+                formTitle.innerHTML = '<i class="fas fa-edit" style="margin-right: 0.5rem;"></i>Edit entry';
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Save changes';
+                editBanner.classList.add('visible');
+
+                document.querySelector('.left-col .card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                titleInput.focus();
+            }
+
+            function cancelEdit() {
+                editingId = null;
+                entryForm.reset();
+                quill.root.innerHTML = '';
+                editorWordCount.textContent = '0 words';
+                formTitle.innerHTML = '<i class="fas fa-pen" style="margin-right: 0.5rem;"></i>New entry';
+                submitBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Publish entry';
+                editBanner.classList.remove('visible');
+            }
+
+            cancelEditBtn.addEventListener('click', cancelEdit);
+
+            // ---------- SEARCH ----------
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                searchWrapper.classList.toggle('has-text', !!searchQuery.trim());
+                renderEntries();
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchQuery = '';
+                searchWrapper.classList.remove('has-text');
+                renderEntries();
+                searchInput.focus();
+            });
+
+            // ---------- EXPORT ----------
+            exportBtn.addEventListener('click', () => {
+                const dataStr = JSON.stringify(entries, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `study-log-export-${new Date().toISOString().slice(0,10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            // ---------- IMPORT ----------
+            importBtn.addEventListener('click', () => {
+                importFileInput.click();
+            });
+
+            importFileInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const imported = JSON.parse(e.target.result);
+                        if (!Array.isArray(imported)) {
+                            alert('Invalid file: expected a JSON array of entries.');
+                            return;
+                        }
+
+                        // validate and normalize
+                        const normalized = imported
+                            .filter(item => item && (item.title || item.content))
+                            .map(item => ({
+                                id: item.id || Date.now() + Math.random().toString(36).substr(2, 8),
+                                title: item.title || 'Untitled',
+                                category: item.category || 'Imported',
+                                tags: Array.isArray(item.tags) ? item.tags : [],
+                                content: item.content || '',
+                                createdAt: item.createdAt || new Date().toISOString(),
+                                updatedAt: item.updatedAt || null
+                            }));
+
+                        if (normalized.length === 0) {
+                            alert('No valid entries found in the file.');
+                            return;
+                        }
+
+                        // deduplicate by id — keep existing entry if duplicate
+                        const existingIds = new Set(entries.map(e => e.id));
+                        let added = 0;
+                        normalized.forEach(item => {
+                            if (!existingIds.has(item.id)) {
+                                entries.push(item);
+                                existingIds.add(item.id);
+                                added++;
+                            }
+                        });
+
+                        saveEntries();
+                        renderCategoryFilters();
+                        renderTagFilters();
+                        renderEntries();
+
+                        if (added > 0) {
+                            alert(`Imported ${added} new entr${added === 1 ? 'y' : 'ies'}.`);
+                        } else {
+                            alert('All entries from the file already exist (duplicate IDs skipped).');
+                        }
+                    } catch (err) {
+                        alert('Failed to parse JSON file. Please make sure it is a valid export from study·log.');
+                    }
+                    // reset so the same file can be re-imported if needed
+                    importFileInput.value = '';
+                };
+                reader.onerror = function() {
+                    alert('Failed to read the file.');
+                    importFileInput.value = '';
+                };
+                reader.readAsText(file);
+            });
+
+            // ---------- SUBMIT (add or update) ----------
+            entryForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const title = titleInput.value.trim();
+                const category = categoryInput.value.trim();
+                const contentHtml = quill.root.innerHTML;
+                const plainContent = quill.getText().trim();
+
+                if (!title || !category || !plainContent) {
+                    alert('Please fill in title, category and content.');
+                    return;
+                }
+
+                const rawTags = tagInput.value.trim();
+                const tagArray = rawTags.split(',').map(t => t.trim()).filter(t => t.length > 0);
+                const uniqueTags = [];
+                const seen = new Set();
+                tagArray.forEach(tag => {
+                    const lower = tag.toLowerCase();
+                    if (!seen.has(lower)) {
+                        seen.add(lower);
+                        uniqueTags.push(tag);
+                    }
+                });
+
+                if (editingId) {
+                    const idx = entries.findIndex(e => e.id === editingId);
+                    if (idx !== -1) {
+                        entries[idx] = {
+                            ...entries[idx],
+                            title,
+                            category,
+                            tags: uniqueTags,
+                            content: contentHtml,
+                            updatedAt: new Date().toISOString()
+                        };
+                    }
+                    cancelEdit();
+                } else {
+                    const newEntry = {
+                        id: Date.now() + Math.random().toString(36).substr(2, 8),
+                        title,
+                        category,
+                        tags: uniqueTags,
+                        content: contentHtml,
+                        createdAt: new Date().toISOString()
+                    };
+                    entries.push(newEntry);
+
+                    if (activeCategory !== 'all' && activeCategory.toLowerCase() !== category.toLowerCase()) {
+                        activeCategory = 'all';
+                        document.querySelectorAll('#categoryFilters .filter-chip').forEach(c => c.classList.remove('active'));
+                        const allCat = document.querySelector('#categoryFilters .filter-chip[data-category="all"]');
+                        if (allCat) allCat.classList.add('active');
+                    }
+                    if (activeTag !== 'all' && !uniqueTags.some(t => t.toLowerCase() === activeTag.toLowerCase())) {
+                        activeTag = 'all';
+                        document.querySelectorAll('#tagFilters .filter-chip').forEach(c => c.classList.remove('active'));
+                        const allTag = document.querySelector('#tagFilters .filter-chip[data-tag="all"]');
+                        if (allTag) allTag.classList.add('active');
+                    }
+                }
+
+                saveEntries();
+                entryForm.reset();
+                quill.root.innerHTML = '';
+                editorWordCount.textContent = '0 words';
+                renderCategoryFilters();
+                renderTagFilters();
+                renderEntries();
+            });
+
+            // ---------- CLEAR FORM ----------
+            clearFormBtn.addEventListener('click', () => {
+                if (editingId) {
+                    cancelEdit();
+                } else {
+                    entryForm.reset();
+                    quill.root.innerHTML = '';
+                    editorWordCount.textContent = '0 words';
+                }
+            });
+
+            // ---------- INIT ----------
+            function init() {
+                initPasswordGate();
+                initTheme();
+                loadEntries();
+                renderCategoryFilters();
+                renderTagFilters();
+                renderEntries();
+                editorWordCount.textContent = '0 words';
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
